@@ -11,6 +11,7 @@ RUN uv sync --locked --no-dev
 
 # Копируем файлы проекта в рабочую директорию контейнера
 COPY hrv/ ./hrv/
+COPY hrv.toml ./
 
 # Запускаем скрипт анализа данных при старте контейнера
-CMD ["/app/.venv/bin/python", "hrv/hrv_analysis.py"]
+CMD ["/app/.venv/bin/python", "-m", "hrv.hrv_analysis"]

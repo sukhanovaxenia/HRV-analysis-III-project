@@ -1,12 +1,17 @@
 """Очистка кардиологических интервалов и расчёт временных показателей."""
 
+import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from numpy.typing import NDArray
 
-type FloatArray = NDArray[np.float64]  # объявляем новый тип, чтобы удобнее было
-# использовать далее
+logger = logging.getLogger(__name__)
+
+type FloatArray = NDArray[np.float64]
+
 MIN_INTERVAL_MS = 300
 MAX_INTERVAL_MS = 2000
 MAX_RELATIVE_CHANGE = 0.2
@@ -21,13 +26,18 @@ RELAXATION_THRESHOLD = 30
 STRESS_THRESHOLD = 35
 
 
-@dataclass  # используется dataclass для автоматического создания __init__, __repr__ и __eq__
+@dataclass
 class IntervalSeries:
     """Прошедшие фильтрацию интервалы и число исключений на каждом шаге."""
 
-    values: FloatArray  # сразу создается init, где помещаются переменные
-    outliers: int  # задаются также типы входных данных
+    values: FloatArray
+    outliers: int
     abrupt_changes: int
+
+    @property
+    def raw_count(self) -> int:
+        """Возвращает число интервалов до обоих этапов фильтрации."""
+        return len(self.values) + self.outliers + self.abrupt_changes
 
     @classmethod
     def from_raw(cls, raw: FloatArray) -> "IntervalSeries":
@@ -50,6 +60,23 @@ class IntervalSeries:
         if len(accepted) < MIN_PAIR_SIZE:
             raise ValueError("После фильтрации нужно хотя бы два интервала.")
         return cls(np.asarray(accepted), raw.size - in_range.size, in_range.size - len(accepted))
+
+    @classmethod
+    def from_csv(cls, path: Path) -> "IntervalSeries | None":
+        """Читает и фильтрует интервалы, пропуская недоступные и невалидные записи."""
+        logger.info("Чтение файла %s", path)
+        try:
+            table = pd.read_csv(path, header=None, usecols=[0], encoding="utf-8")
+            raw = table[0].to_numpy(dtype=float)
+        except (OSError, ValueError) as error:
+            logger.warning("Не удалось прочитать файл %s: %s", path, error)
+            return None
+
+        try:
+            return cls.from_raw(raw)
+        except ValueError as error:
+            logger.warning("Файл невалиден %s: %s", path, error)
+            return None
 
 
 @dataclass
@@ -100,7 +127,7 @@ def time_metrics(values: FloatArray) -> TimeMetrics:
     stress = (
         amplitude / (2 * REFERENCE_MODE_MS * occupied_range) * STRESS_SCALE
         if occupied_range
-        else float("nan")
+        else np.nan
     )
     return TimeMetrics(
         mean=float(values.mean()),

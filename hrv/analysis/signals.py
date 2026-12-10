@@ -21,11 +21,7 @@ MIN_FRACTAL_SAMPLES = 10
 def autocorrelation(values: FloatArray) -> FloatArray:
     """Вычисляет нормированную автокорреляцию до сдвига 128 включительно.
 
-    Исходный скрипт вычислял корреляцию для всех сдвигов, хотя использовал
-    только сдвиги от 0 до 128. Теперь рассчитываются только нужные сдвиги.
-    Для короткого ряда их число ограничивается длиной записи.
-    Спектральный тест использует четыре интервала с известной частотой и проверяет
-    мощность в диапазоне HF.
+    Для короткого ряда число сдвигов ограничивается длиной записи.
 
     Args:
         values: Очищенные интервалы.
@@ -64,7 +60,7 @@ def resample(timestamps: FloatArray, values: FloatArray) -> tuple[FloatArray, Fl
 
 def ratio(numerator: float, denominator: float) -> float:
     """Возвращает отношение или NaN, если знаменатель равен нулю."""
-    return numerator / denominator if denominator else float("nan")
+    return numerator / denominator if denominator else np.nan
 
 
 @dataclass
@@ -111,8 +107,8 @@ def fractal_indices(values: FloatArray) -> tuple[float, float]:
     """Возвращает показатель Херста и DFA для отчёта.
 
     Для рядов короче десяти точек и постоянных рядов возвращает два NaN.
-    Линейная аппроксимация воспроизводит расчёт в зависимостях от заданных диапазонов.
+    Для обоих показателей используется линейная аппроксимация.
     """
     if values.size < MIN_FRACTAL_SAMPLES or np.ptp(values) == 0:
-        return float("nan"), float("nan")
+        return np.nan, np.nan
     return float(nolds.hurst_rs(values, fit="poly")), float(nolds.dfa(values, fit_exp="poly"))

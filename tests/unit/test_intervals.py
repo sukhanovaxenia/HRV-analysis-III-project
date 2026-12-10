@@ -1,4 +1,6 @@
+import logging
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -33,3 +35,22 @@ def test_empty_histogram() -> None:
     metrics = time_metrics(np.array([1500.0, 1500.0]))
     assert metrics.occupied_range == 0
     assert math.isnan(metrics.stress)
+
+
+def test_from_csv_warns_for_unreadable_input(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = tmp_path / "missing.csv"
+
+    assert IntervalSeries.from_csv(path) is None
+    assert caplog.record_tuples[0][:2] == ("hrv.analysis.intervals", logging.WARNING)
+    assert str(path) in caplog.messages[0]
+
+
+def test_from_csv_warns_for_short_series(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    path = tmp_path / "short.csv"
+    path.write_text("250\n900\n", encoding="utf-8")
+
+    assert IntervalSeries.from_csv(path) is None
+    assert caplog.record_tuples[0][:2] == ("hrv.analysis.intervals", logging.WARNING)
+    assert str(path) in caplog.messages[0]

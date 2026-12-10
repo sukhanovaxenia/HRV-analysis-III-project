@@ -1,0 +1,9 @@
+data_dir = "hrv/data"
+output_dir = "output"
+summary_name = "hrv_summary.csv"
+subjects = [
+    "subject_01",
+    "subject_02",
+    "subject_03",
+    "subject_04",
+]

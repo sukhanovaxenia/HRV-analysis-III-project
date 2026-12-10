@@ -10,7 +10,7 @@
 |---|---|
 | [hrv_analysis.py](hrv/hrv_analysis.py) | исходный скрипт |
 | `data/subject_*.csv` | входные данные |
-| [data/expected_output.txt](hrv/data/expected_output.txt) | эталонный вывод исходного скрипта |
+| [data/expected_output.txt](hrv/data/expected_output.txt) | пример текстового отчёта |
 
 ## Как запускать
 
@@ -18,7 +18,7 @@
 
 ```bash
 uv sync
-uv run python hrv/hrv_analysis.py
+uv run python -m hrv.hrv_analysis
 ```
 
 Перед первым запуском создайте в корне папку `output`

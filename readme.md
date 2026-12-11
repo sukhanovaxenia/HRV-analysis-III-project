@@ -18,10 +18,12 @@
 ## Скрипты
 | Скрипт | Функционал |
 |---|---|
+| [input_data.py](hrv/analysis/input_data.py) | Чтение CSV и сообщения о пропущенных записях |
 | [intervals.py](hrv/analysis/intervals.py) | Фильтрация кардиологических интервалов и расчет временных показателей |
 | [signals.py](hrv/analysis/signals.py) | Оценка автокорреляции, спектра и временной шкалы кардиоинтервалов |
 | [plots.py](hrv/analysis/plots.py) | Генерация и сохранение графиков для одного испытуемого в PNG формате |
-| [report.py](hrv/analysis/report.py) | Собирает текстовый отчет и итоговую таблицу HRV |
+| [metrics.py](hrv/analysis/metrics.py) | Расчёт показателей HRV отдельной записи |
+| [report.py](hrv/analysis/report.py) | Форматирование отчёта и запись сводной таблицы |
 | [pipeline.py](hrv/analysis/pipeline.py) | Основной агрегирующий скрипт всего пайплайна |
 
 ## Тестовые данные
@@ -29,7 +31,8 @@
 
 | Файл | Описание |
 |---|---|
-| [test_intervals.py](tests/unit/test_intervals.py) | Модульные тесты фильтрации, чтения и временных показателей |
+| [test_intervals.py](tests/unit/test_intervals.py) | Модульные тесты фильтрации и временных показателей |
+| [test_input_data.py](tests/unit/test_input_data.py) | Проверки пропуска записей и предупреждений |
 | [test_signals.py](tests/unit/test_signals.py) | Тестирование функционала `signals.py` основного пайплайна |
 | [test_pipeline.py](tests/e2e/test_pipeline.py) | Тестирование всего пайплайна |
 | [expected_summary.csv](tests/fixtures/expected_summary.csv) | Контрольный файл сводной статистики для тестирования |

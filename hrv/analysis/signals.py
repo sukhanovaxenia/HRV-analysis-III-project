@@ -63,6 +63,20 @@ def ratio(numerator: float, denominator: float) -> float:
     return numerator / denominator if denominator else np.nan
 
 
+@dataclass(frozen=True)
+class SpectralMetrics:
+    """Суммарная мощность, доли диапазонов и спектральные индексы."""
+
+    total: float
+    hf_fraction: float
+    lf_fraction: float
+    vlf_fraction: float
+    ulf_fraction: float
+    centralization: float
+    lf_hf: float
+    lf_vlf: float
+
+
 @dataclass
 class Spectrum:
     """Выделение участка спектра для графика и мощности по заданным диапазонам."""
@@ -78,6 +92,20 @@ class Spectrum:
     def total(self) -> float:
         """Суммирует мощности диапазонов по правилам эталонного отчёта."""
         return self.hf + self.lf + self.vlf + self.ulf
+
+    def metrics(self) -> SpectralMetrics:
+        """Рассчитывает доли мощности и индексы по мощностям диапазонов."""
+        total = self.total
+        return SpectralMetrics(
+            total=total,
+            hf_fraction=ratio(self.hf, total),
+            lf_fraction=ratio(self.lf, total),
+            vlf_fraction=ratio(self.vlf, total),
+            ulf_fraction=ratio(self.ulf, total),
+            centralization=ratio(self.vlf + self.lf, self.hf),
+            lf_hf=ratio(self.lf, self.hf),
+            lf_vlf=ratio(self.lf, self.vlf),
+        )
 
 
 def spectrum(values: FloatArray) -> Spectrum:

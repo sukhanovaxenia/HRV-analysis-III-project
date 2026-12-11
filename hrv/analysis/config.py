@@ -28,16 +28,18 @@ class PipelineConfig:
             paths.append(value)
         data_dir, output_dir, summary_name = paths
 
-        subjects = settings.get("subjects")
-        if (
-            not isinstance(subjects, list)
-            or not subjects
-            or any(
-                not isinstance(subject, str) or not subject.strip() or Path(subject).name != subject
-                for subject in subjects
-            )
-        ):
-            raise ValueError(f"{path}: subjects должен содержать имена записей без путей.")
+        subjects = _parse_subjects(settings.get("subjects"), path)
         if Path(summary_name).name != summary_name or summary_name in {".", ".."}:
             raise ValueError(f"{path}: summary_name должен содержать только имя файла.")
-        return cls(path.parent / data_dir, path.parent / output_dir, summary_name, tuple(subjects))
+        return cls(path.parent / data_dir, path.parent / output_dir, summary_name, subjects)
+
+
+def _parse_subjects(value: object, path: Path) -> tuple[str, ...]:
+    """Проверяет, что список содержит непустые имена записей без каталогов."""
+    error = f"{path}: subjects должен содержать имена записей без путей."
+    if not isinstance(value, list) or not value:
+        raise ValueError(error)
+    for subject in value:
+        if not isinstance(subject, str) or not subject.strip() or Path(subject).name != subject:
+            raise ValueError(error)
+    return tuple(value)

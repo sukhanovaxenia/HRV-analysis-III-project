@@ -1,14 +1,9 @@
 """Очистка кардиологических интервалов и расчёт временных показателей."""
 
-import logging
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from numpy.typing import NDArray
-
-logger = logging.getLogger(__name__)
 
 type FloatArray = NDArray[np.float64]
 
@@ -60,23 +55,6 @@ class IntervalSeries:
         if len(accepted) < MIN_PAIR_SIZE:
             raise ValueError("После фильтрации нужно хотя бы два интервала.")
         return cls(np.asarray(accepted), raw.size - in_range.size, in_range.size - len(accepted))
-
-    @classmethod
-    def from_csv(cls, path: Path) -> "IntervalSeries | None":
-        """Читает и фильтрует интервалы, пропуская недоступные и невалидные записи."""
-        logger.info("Чтение файла %s", path)
-        try:
-            table = pd.read_csv(path, header=None, usecols=[0], encoding="utf-8")
-            raw = table[0].to_numpy(dtype=float)
-        except (OSError, ValueError) as error:
-            logger.warning("Не удалось прочитать файл %s: %s", path, error)
-            return None
-
-        try:
-            return cls.from_raw(raw)
-        except ValueError as error:
-            logger.warning("Файл невалиден %s: %s", path, error)
-            return None
 
 
 @dataclass
